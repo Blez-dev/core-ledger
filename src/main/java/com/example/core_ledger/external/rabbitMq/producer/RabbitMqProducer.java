@@ -16,4 +16,8 @@ public class RabbitMqProducer {
     public void sendOtpMail(BrokerMessageModel brokerMessageModel){
         rabbitTemplate.convertAndSend("registrationOtpExchange","registrationLoginOtp",brokerMessageModel);
     }
+
+    public void sendRegistrationMail(BrokerMessageModel brokerMessageModel){
+        rabbitTemplate.convertAndSend("registration.exchange","registration.key",brokerMessageModel);
+    }
 }

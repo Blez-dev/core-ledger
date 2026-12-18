@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Optional;
 
 
 @Repository
@@ -30,4 +31,12 @@ public interface OtpRepository extends JpaRepository<OtpTokens,String> {
     @Transactional
     @Query(value = "delete from otp_tokens where is_valid=false",nativeQuery = true)
     void deleteInvalidOtp();
+
+    @Query(value ="select * from otp_tokens where otp_id=?1", nativeQuery = true)
+    Optional<OtpTokens> getOtpData(String otpId);
+
+    @Modifying
+    @Transactional
+    @Query(value = "update otp_tokens set attempts=attempts+1 where otp_id=?1 ", nativeQuery = true)
+    void incrementAttempts(String verificationToken);
 }

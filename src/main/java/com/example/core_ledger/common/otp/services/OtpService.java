@@ -6,7 +6,7 @@ import com.example.core_ledger.common.otp.models.OtpRequestDto;
 import com.example.core_ledger.common.otp.models.OtpResponseDto;
 import com.example.core_ledger.common.otp.repository.OtpRepository;
 import com.example.core_ledger.common.models.ApiResponseModel;
-import com.example.core_ledger.config.exceptions.BadRequestException;
+import com.example.core_ledger.common.exceptions.BadRequestException;
 import com.example.core_ledger.config.ratelimiter.services.RateLimiterService;
 import com.example.core_ledger.external.rabbitMq.models.BrokerMessageModel;
 import com.example.core_ledger.external.rabbitMq.producer.RabbitMqProducer;
@@ -14,6 +14,7 @@ import io.github.bucket4j.Bucket;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
@@ -21,6 +22,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -122,7 +124,7 @@ public class OtpService {
         otpTokens.setValid(true);
         otpTokens.setEmail(email);
         otpTokens.setOtpHash(otpHash);
-        otpTokens.setAttempts(3);
+        otpTokens.setAttempts(0);
         otpTokens.setCreatedAt(timeCreated);
         otpTokens.setExpiration(expiresAT);
         otpTokens.setVerified(false);
@@ -135,5 +137,14 @@ public class OtpService {
 
     public void deleteInvalidOtp() {
         otpRepository.deleteInvalidOtp();
+    }
+
+    public Optional<OtpTokens> getData(String verificationToken) {
+        return  otpRepository.getOtpData(verificationToken);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void incrementAttempts(String verificationToken) {
+        otpRepository.incrementAttempts(verificationToken);
     }
 }

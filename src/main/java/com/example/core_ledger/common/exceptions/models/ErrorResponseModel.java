@@ -1,4 +1,4 @@
-package com.example.core_ledger.config.exceptions.models;
+package com.example.core_ledger.common.exceptions.models;
 
 
 import lombok.Data;

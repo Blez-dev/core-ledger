@@ -3,10 +3,8 @@ package com.example.core_ledger.config;
 
 import com.example.core_ledger.auth.services.CustomUserDetailsService;
 import com.example.core_ledger.auth.services.JwtFilter;
-import com.example.core_ledger.config.exceptions.CustomAccessDeniedHandler;
+import com.example.core_ledger.common.exceptions.CustomAccessDeniedHandler;
 import com.example.core_ledger.config.ratelimiter.RateLimiterFilter;
-import org.apache.catalina.filters.RateLimitFilter;
-import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -64,7 +62,7 @@ public class SecurityConfiguration {
                 .exceptionHandling(exception->exception.authenticationEntryPoint(authenticationEntryPoint).accessDeniedHandler(customAccessDeniedHandler))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(rateLimiterFilter, UsernamePasswordAuthenticationFilter.class)
-                .authorizeHttpRequests(requests-> requests.requestMatchers("/otp/send")
+                .authorizeHttpRequests(requests-> requests.requestMatchers("/otp/send","/api/v1/auth/register")
                         .permitAll().anyRequest().authenticated())
 
                 .build();
@@ -72,15 +70,6 @@ public class SecurityConfiguration {
 
 
 
-    //To avoid adding the filter twice
-//    @Bean
-//    public FilterRegistrationBean<RateLimitFilter>
-//    rateLimitFilterRegistration(
-//            RateLimitFilter filter) {
-//        FilterRegistrationBean<RateLimitFilter> registration = new FilterRegistrationBean<>(filter);
-//        registration.setEnabled(false);
-//        return registration;
-//    }
 
 
 }

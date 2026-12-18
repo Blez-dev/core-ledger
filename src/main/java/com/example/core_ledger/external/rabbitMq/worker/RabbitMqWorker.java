@@ -16,6 +16,57 @@ public class RabbitMqWorker {
     private  String resendApiKey;
 
 
+
+    @RabbitListener(queues = "registration.queue")
+    public void sendRegistrationNotification(BrokerMessageModel brokerMessageModel){
+
+        String firstName= brokerMessageModel.getData().get("firstName");
+        String createdAt= brokerMessageModel.getData().get("createdAt");
+
+
+
+
+        String emailMessage= """
+                Hello %s,
+                
+                Welcome to CoreLedger!
+                
+                We're pleased to inform you that your account registration was successful.
+                
+                Registration Details
+                
+                Account email: %s
+                
+                Registration date: %s
+                
+                Your account was successfully created, and you can now proceed to access CoreLedger's services.
+                
+                If you did not initiate this registration, please contact our support team immediately.
+                
+                Thank you for choosing CoreLedger.
+                
+                Best regards,
+                CoreLedger Team
+                """.formatted(firstName,brokerMessageModel.getToMail(),createdAt);
+
+        //create Resend Object
+        Resend resend= new Resend(resendApiKey);
+        CreateEmailOptions messageBody= CreateEmailOptions.builder()
+                .from(brokerMessageModel.getFromMail()).
+                to(brokerMessageModel.getToMail())
+                .text(emailMessage)
+                .subject("Registration Successful")
+                .build();
+        try{
+            resend.emails().send(messageBody);
+
+        } catch (ResendException e) {
+            throw new ClassCastException();
+        }
+
+    }
+
+
     @RabbitListener(queues = "registrationOtpQueue")
     public  void sendPaymentMail(BrokerMessageModel brokerMessageModel){
 

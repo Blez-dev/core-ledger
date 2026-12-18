@@ -29,6 +29,8 @@ public class RabbitMqConfiguration {
 
     }
 
+
+    //For otp email
     @Bean
     public DirectExchange otpExchange(){
         return  new DirectExchange("registrationOtpExchange");
@@ -43,6 +45,22 @@ public class RabbitMqConfiguration {
     @Bean
     public Binding loginOtpBinding(){
         return BindingBuilder.bind(loginOtpQueue()).to(otpExchange()).with("registrationLoginOtp");
+    }
+
+
+    //For registration email
+    @Bean
+    public DirectExchange registrationExchange(){
+        return  new DirectExchange("registration.exchange");
+    }
+
+    @Bean
+    public Queue registrationQueue(){
+        return new Queue("registration.queue");
+    }
+    @Bean
+    public Binding registrationBinding(){
+        return BindingBuilder.bind(registrationQueue()).to(registrationExchange()).with("registration.key");
     }
 
 }

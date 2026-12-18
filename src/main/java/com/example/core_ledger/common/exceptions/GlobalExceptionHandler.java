@@ -1,10 +1,10 @@
-package com.example.core_ledger.config.exceptions;
+package com.example.core_ledger.common.exceptions;
 
 
-import com.example.core_ledger.config.exceptions.models.ErrorResponseModel;
+import com.example.core_ledger.common.exceptions.models.CustomResourceNotFoundException;
+import com.example.core_ledger.common.exceptions.models.ErrorResponseModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -19,4 +19,15 @@ public class GlobalExceptionHandler {
         errorResponseModel.setMessage(badRequestException.getMessage());
         return  ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponseModel);
     }
+
+
+    @ExceptionHandler(CustomResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponseModel> ResourceNotFoundException(CustomResourceNotFoundException customResourceNotFoundException){
+        ErrorResponseModel errorResponseModel= new ErrorResponseModel();
+        errorResponseModel.setStatus(HttpStatus.NOT_FOUND.value());
+        errorResponseModel.setMessage(customResourceNotFoundException.getMessage());
+        return  ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponseModel);
+    }
+
+
 }

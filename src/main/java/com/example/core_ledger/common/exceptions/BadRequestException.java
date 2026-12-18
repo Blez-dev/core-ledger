@@ -1,4 +1,4 @@
-package com.example.core_ledger.config.exceptions;
+package com.example.core_ledger.common.exceptions;
 
 
 
